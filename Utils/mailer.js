@@ -9,12 +9,15 @@ const transporter = nodemailer.createTransport({
     user: process.env.PASS_EMAIL,
     pass: process.env.PASS_KEY,
   },
+  tls: {
+    rejectUnauthorized: false, 
+  },
 });
 
-const sendMail = async (subject, text) => {
+const sendMail = async (to, subject, text) => {
   const mailOptions = {
     from: process.env.PASS_EMAIL,
-    to,
+    to: to, // ✅ now defined
     subject,
     text,
   };
@@ -23,7 +26,8 @@ const sendMail = async (subject, text) => {
     await transporter.sendMail(mailOptions);
     console.log("Email sent successfully");
   } catch (error) {
-    console.error("Error sending email:", error);
+    console.error("Error sending email:", error.message);
+    throw error;
   }
 };
 
